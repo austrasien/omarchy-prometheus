@@ -74,3 +74,33 @@ class MedalsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FreshMedalTest(unittest.TestCase):
+    """A medal shines for 4 h of desk time, not 4 h of clock time."""
+
+    def setUp(self):
+        self.store = Store(":memory:")
+        self.core = Core(self.store)
+
+    def span(self, start, end):
+        sid = self.store.open_span("x", None, None, start)
+        self.store.extend_span(sid, end)
+
+    def fresh(self, now):
+        self.store.award_medal("dayshift", "2026-12-06", at(2026, 12, 6, 21), 5)
+        return self.core._mark_fresh(M.placard(self.store, now), now)[0]["fresh"]
+
+    def test_closed_laptop_does_not_count(self):
+        self.span(at(2026, 12, 6, 14), at(2026, 12, 6, 23))   # won at 21, closed at 23
+        self.span(at(2026, 12, 7, 8), at(2026, 12, 7, 9, 30))  # opened at 8
+        self.assertTrue(self.fresh(at(2026, 12, 7, 9, 30)))     # 3 h 30 seen
+
+    def test_four_hours_seen_and_it_stops(self):
+        self.span(at(2026, 12, 6, 14), at(2026, 12, 6, 23))
+        self.span(at(2026, 12, 7, 8), at(2026, 12, 7, 10, 30))
+        self.assertFalse(self.fresh(at(2026, 12, 7, 10, 30)))   # 4 h 30 seen
+
+    def test_away_from_the_desk_does_not_count(self):
+        self.span(at(2026, 12, 6, 14), at(2026, 12, 6, 21, 30))  # idle from 21:30
+        self.assertTrue(self.fresh(at(2026, 12, 7, 12)))

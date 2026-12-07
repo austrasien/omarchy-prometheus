@@ -463,6 +463,20 @@ class Store:
             "UPDATE focus_spans SET ended_at=MAX(started_at, ?) WHERE id=?", (at, span_id)
         )
 
+    def desk_cutoff(self, now: int, ms: int) -> int:
+        """When the last `ms` of desk time began: walking the tracked spans
+        back from `now` (idle, locked, asleep and off leave none). 0 if
+        fewer than `ms` were ever tracked."""
+        total = 0
+        for r in self.db.execute(
+            "SELECT started_at, MIN(ended_at, ?) AS e FROM focus_spans INDEXED BY idx_spans_ended "
+            "WHERE started_at < ? ORDER BY ended_at DESC", (now, now)
+        ):
+            total += max(0, r["e"] - r["started_at"])
+            if total >= ms:
+                return r["started_at"] + (total - ms)
+        return 0
+
     def drop_empty_span(self, span_id: int) -> None:
         self.db.execute(
             "DELETE FROM focus_spans WHERE id=? AND ended_at - started_at < 1000", (span_id,)

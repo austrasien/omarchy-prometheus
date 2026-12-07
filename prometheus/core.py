@@ -388,9 +388,9 @@ class Core:
             "profile": self.profile(at),
             "challenge": self.challenge_state(at),
             "presence": self.presence_state(at),
-            "medals": M.placard(self.store, at),
+            "medals": self._mark_fresh(M.placard(self.store, at), at),
             "quest": self.quests.active(at),
-            "seasonMedals": C.season_medals(self.store),
+            "seasonMedals": self._mark_fresh(C.season_medals(self.store), at),
             "handle": self.handle(),
             "session": self._session_state(),
             "today": {"sessions": len(closed), "seconds": sum(session_seconds(r) for r in closed)},
@@ -1034,6 +1034,17 @@ class Core:
         board = board if board in C.BOARDS else "days"
         quests = self.quests.summary(at) if board == "quests" else None
         return C.leaderboard(self.store, C.Ledger(self.store, at), board, quests)
+
+    # A medal is fresh until it has been on show for FRESH_MS of desk time:
+    # won before the laptop was closed, it still shines when it is opened.
+    FRESH_MS = 4 * 3600 * 1000
+
+    def _mark_fresh(self, medals: list[dict], at: int) -> list[dict]:
+        if medals:
+            since = self.store.desk_cutoff(at, self.FRESH_MS)
+            for m in medals:
+                m["fresh"] = (m.get("wonAt") or 0) > since
+        return medals
 
     def medals_list(self, at: int) -> dict:
         return M.catalogue(self.store, at)
