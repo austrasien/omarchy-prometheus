@@ -315,6 +315,11 @@ The state holds `session` (with `autoPaused` and the session's `bonusXp`),
 top five), `trackedSeconds`, `profile` (XP and level), `challenge`,
 `todayDate` and `dayStartHour`.
 
+Each ribbon in `medals` and `seasonMedals` carries `wonAt` (when it was last
+won, in ms) and `fresh`: true until it has been on show for 4 h of desk time.
+Asleep, locked, idle or switched off does not count, so a medal won just
+before the lid closes still shines when it opens.
+
 ```bash
 bin/prometheus-ctl state
 bin/prometheus-ctl call session:start '"Write the docs"'
