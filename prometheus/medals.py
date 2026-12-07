@@ -313,7 +313,7 @@ def placard(store, now: int) -> list[dict]:
             continue
         out.append(dict(m.ribbon(), id=m.id, name=m.name, period=m.period, desc=m.desc,
                         count=c["count"], current=c["last_key"] == period_key(m.period, today),
-                        xp=m.xp))
+                        wonAt=c["won_at"], xp=m.xp))
     rank = {"month": 0, "week": 1, "day": 2}
     out.sort(key=lambda r: (rank[r["period"]], -EDGE_FACTOR[r["edges"]], -r["count"]))
     return out
@@ -324,8 +324,8 @@ def catalogue(store, now: int) -> dict:
     counts = store.medal_counts()
     medals = []
     for m in MEDALS:
-        c = counts.get(m.id) or {"count": 0, "last_key": None}
+        c = counts.get(m.id) or {"count": 0, "last_key": None, "won_at": None}
         medals.append(dict(m.ribbon(), id=m.id, name=m.name, period=m.period, desc=m.desc,
-                           quip=m.quip, xp=m.xp, count=c["count"],
+                           quip=m.quip, xp=m.xp, count=c["count"], wonAt=c["won_at"],
                            current=c["last_key"] == period_key(m.period, today)))
     return {"success": True, "medals": medals}

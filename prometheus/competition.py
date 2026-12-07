@@ -490,7 +490,7 @@ def season_medals(store) -> list[dict]:
                     "bars": r["bars"], "color": r["bg"], "dot": r["dot"], "edge": r["edge"],
                     "name": label, "period": "season", "count": 1, "current": False,
                     "desc": "season medal · " + ("hard goal reached, two bars" if r["bars"] == 2 else "goal reached"),
-                    "xp": r["xp"]})
+                    "xp": r["xp"], "wonAt": r["awarded_at"]})
     return out
 
 

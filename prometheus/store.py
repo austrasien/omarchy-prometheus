@@ -406,9 +406,9 @@ class Store:
     def medal_counts(self) -> dict:
         out = {}
         for r in self.db.execute(
-            "SELECT id, COUNT(*) AS n, MAX(period_key) AS last_key FROM medals GROUP BY id"
+            "SELECT id, COUNT(*) AS n, MAX(period_key) AS last_key, MAX(awarded_at) AS won_at FROM medals GROUP BY id"
         ):
-            out[r["id"]] = {"count": r["n"], "last_key": r["last_key"]}
+            out[r["id"]] = {"count": r["n"], "last_key": r["last_key"], "won_at": r["won_at"]}
         return out
 
     def medal_xp_total(self) -> int:
